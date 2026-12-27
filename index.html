@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Секретный уровень 2027</title>
+  <style>
+    :root {
+      --bg: #f6f2e8;
+      --ink: #111111;
+      --accent: #ff2e4c;
+      --gold: #ffd60a;
+      --paper: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Фон со скринтоном (точками в стиле манги) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(17, 17, 17, 0.14) 1.2px, transparent 1.2px);
+      background-size: 12px 12px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Верхняя панель */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      transform: skewX(-8deg);
+      box-shadow: 3px 3px 0 var(--accent);
+    }
+
+    .badge span {
+      display: inline-block;
+      transform: skewX(8deg);
+    }
+
+    .icon-btn {
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      width: 38px;
+      height: 38px;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.08s;
+    }
+
+    .icon-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    /* Панель персонажа */
+    .hero-panel {
+      position: relative;
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      height: 32%;
+      min-height: 165px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Лучи скорости на фоне */
+    .speedlines {
+      position: absolute;
+      inset: -60%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        transparent 0deg 8deg,
+        rgba(17, 17, 17, 0.08) 8deg 14deg
+      );
+      opacity: 0.45;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .hero-panel.spinning .speedlines,
+    .hero-panel.jackpot .speedlines {
+      background: repeating-conic-gradient(
+        from 0deg,
+        transparent 0deg 6deg,
+        rgba(255, 46, 76, 0.22) 6deg 11deg
+      );
+      opacity: 1;
+      animation: bg-spin 4s linear infinite;
+    }
+
+    .hero-panel.jackpot {
+      background: #fff8cf;
+    }
+
+    @keyframes bg-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .char-wrap {
+      position: relative;
+      z-index: 2;
+      height: 96%;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    #char-img {
+      max-height: 100%;
+      max-width: 92%;
+      object-fit: contain;
+      display: block;
+      transform-origin: bottom center;
+    }
+
+    #char-fallback {
+      display: none;
+      height: 88%;
+      align-items: flex-end;
+      justify-content: center;
+      transform-origin: bottom center;
+    }
+
+    .breathing {
+      animation: breathe 2.8s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.015); }
+    }
+
+    .excited {
+      animation: pop 0.38s cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.92) translateY(8px); }
+      55% { transform: scale(1.06) translateY(-6px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .shaking {
+      animation: shake 0.16s linear infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0) scale(1.03); }
+      25% { transform: translate(-2px, 1px) scale(1.03); }
+      75% { transform: translate(2px, -1px) scale(1.03); }
+    }
+
+    /* Стикер-звукоподражание */
+    .sfx-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      background: var(--gold);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      transform: rotate(7deg) scale(0);
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.18s cubic-bezier(0.2, 1.7, 0.4, 1);
+    }
+
+    .sfx-tag.show {
+      transform: rotate(7deg) scale(1);
+    }
+
+    /* Облачко реплики */
+    .speech-bubble {
+      position: relative;
+      background: var(--paper);
+      border: 3.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+      flex-shrink: 0;
+      min-height: 66px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .speech-bubble::before,
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 34px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+
+    .speech-bubble::before {
+      top: -15px;
+      border-width: 0 11px 15px 11px;
+      border-color: transparent transparent var(--ink) transparent;
+    }
+
+    .speech-bubble::after {
+      top: -9px;
+      left: 37px;
+      border-width: 0 8px 11px 8px;
+      border-color: transparent transparent var(--paper) transparent;
+    }
+
+    .bubble-text {
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .bubble-jp {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      letter-spacing: 0.02em;
+    }
+
+    /* Секция с колесом */
+    .wheel-zone {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: min(74vw, 278px, 34dvh);
+      aspect-ratio: 1 / 1;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      transform-origin: center top;
+      z-index: 4;
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid var(--accent);
+      filter: drop-shadow(0 3px 0 var(--ink));
+      transition: transform 0.06s ease-out;
+    }
+
+    .pointer.flick {
+      transform: translateX(-50%) rotate(-18deg);
+    }
+
+    .wheel-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 0 6px 0 var(--ink);
+      overflow: hidden;
+      position: relative;
+    }
+
+    #wheel-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      will-change: transform;
+    }
+
+    .wheel-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      z-index: 3;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    /* Главная кнопка */
+    .main-btn {
+      width: 100%;
+      max-width: 300px;
+      padding: 13px 18px;
+      border: 4px solid var(--ink);
+      background: var(--accent);
+      color: var(--paper);
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 5px 5px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .main-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .main-btn:disabled {
+      background: #bdb8ad;
+      color: #444;
+      cursor: not-allowed;
+    }
+
+    .main-btn.gold {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .main-btn.dark {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    /* Оверлеи (старт, приз, зум) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(17, 17, 17, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      box-shadow: 7px 7px 0 var(--ink);
+      padding: 20px 18px;
+      text-align: center;
+      position: relative;
+      animation: card-in 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+
+    @keyframes card-in {
+      from { transform: scale(0.84) rotate(-2deg); opacity: 0; }
+      to { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    .card-kicker {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      margin-bottom: 10px;
+    }
+
+    .card h1, .card h2 {
+      margin: 0 0 8px;
+      font-weight: 900;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .card h1 { font-size: 28px; }
+    .card h2 { font-size: 22px; }
+
+    .card p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      color: #2c2c2c;
+    }
+
+    .hint-small {
+      font-size: 11px;
+      color: #666;
+      margin-top: 10px;
+      margin-bottom: 0;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      border: 3px solid var(--ink);
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    .pin-error {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      min-height: 16px;
+      margin-bottom: 6px;
+    }
+
+    .prize-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border: 3px solid var(--ink);
+      background: #fafaf7;
+      margin: 8px 0 12px;
+      cursor: zoom-in;
+      display: block;
+    }
+
+    .code-box {
+      background: #f3efe4;
+      border: 3px dashed var(--ink);
+      padding: 10px;
+      margin: 8px 0 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      word-break: break-all;
+      user-select: text;
+    }
+
+    .amount-box {
+      background: var(--gold);
+      border: 4px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 16px 12px;
+      margin: 10px 0 14px;
+      font-size: 32px;
+      font-weight: 900;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .status-note {
+      font-size: 13px;
+      font-weight: 700;
+      background: #eef9f0;
+      border: 2.5px solid var(--ink);
+      padding: 8px 10px;
+      width: 100%;
+      display: none;
+    }
+
+    .status-note.show {
+      display: block;
+    }
+
+    .backup-link {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: underline;
+      margin-top: 4px;
+    }
+
+    .sound-toggle-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Полноэкранный зум картинки билета/сертификата */
+    #zoom-overlay img {
+      max-width: 96vw;
+      max-height: 90dvh;
+      border: 4px solid var(--paper);
+      object-fit: contain;
+    }
+
+    /* Конфетти */
+    #confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <!-- Стартовый экран (нужен для разблокировки звука на телефонах) -->
+  <div id="start-overlay" class="overlay">
+    <div class="card">
+      <div class="card-kicker">Новогодний выпуск • 2027</div>
+      <h1>Секретный уровень</h1>
+      <p>Тебе прилетела одна маленькая новогодняя рулетка. Три попытки — ноль пустых секторов.</p>
+
+      <div id="pin-wrap" style="display:none;">
+        <input id="pin-input" class="pin-input" type="text" placeholder="Введи секретный код" autocomplete="off" />
+        <div id="pin-error" class="pin-error"></div>
+      </div>
+
+      <button id="start-btn" class="main-btn">Открыть</button>
+
+      <div>
+        <label class="sound-toggle-row">
+          <input id="start-sound-check" type="checkbox" checked />
+          Со звуком и озвучкой
+        </label>
+      </div>
+      <p class="hint-small">На iPhone проверь, чтобы не был включён беззвучный режим сбоку.</p>
+    </div>
+  </div>
+
+  <!-- Основной интерфейс -->
+  <div class="app">
+    <div class="topbar">
+      <div class="badge"><span id="round-label">Раунд 0 / 3</span></div>
+      <button id="sound-btn" class="icon-btn" aria-label="Звук">🔊</button>
+    </div>
+
+    <div id="hero-panel" class="hero-panel">
+      <div class="speedlines"></div>
+      <div id="sfx-tag" class="sfx-tag">ВЖУХ!</div>
+      <div class="char-wrap">
+        <img id="char-img" alt="Персонаж" />
+        <!-- Заглушка, пока ты не положил свой character.png -->
+        <div id="char-fallback">
+          <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+            <circle cx="80" cy="60" r="34" fill="#111" />
+            <path d="M52 50L44 26L68 38L80 20L92 38L116 26L108 50" fill="#111" />
+            <circle cx="69" cy="60" r="4.5" fill="#ffd60a" />
+            <circle cx="91" cy="60" r="4.5" fill="#ffd60a" />
+            <path d="M70 74Q80 82 90 74" stroke="#fff" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M36 160C36 122 52 100 80 100C108 100 124 122 124 160H36Z" fill="#111" />
+            <path d="M68 101L80 126L92 101" fill="#ff2e4c" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="speech-bubble">
+      <div id="bubble-text" class="bubble-text">Жми «Открыть»!</div>
+      <div id="bubble-jp" class="bubble-jp"></div>
+    </div>
+
+    <div class="wheel-zone">
+      <div class="wheel-stage">
+        <div id="pointer" class="pointer"></div>
+        <div class="wheel-frame">
+          <svg id="wheel-svg" viewBox="0 0 300 300"></svg>
+          <div class="wheel-hub">★</div>
+        </div>
+      </div>
+
+      <button id="spin-btn" class="main-btn">Крутить!</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно выпавшего приза -->
+  <div id="prize-overlay" class="overlay hidden">
+    <div class="card">
+      <div id="prize-kicker" class="card-kicker">Приз</div>
+      <h2 id="prize-title">Название</h2>
+      <p id="prize-desc"></p>
+
+      <img id="prize-img" class="prize-img" alt="Приз" style="display:none;" />
+      <div id="prize-code" class="code-box" style="display:none;"></div>
+      <div id="prize-amount" class="amount-box" style="display:none;"></div>
+
+      <div id="prize-actions" class="stack"></div>
+      <div id="jackpot-status" class="status-note"></div>
+    </div>
+  </div>
+
+  <!-- Полноэкранный просмотр картинки -->
+  <div id="zoom-overlay" class="overlay hidden">
+    <img id="zoom-img" alt="Увеличенное изображение" />
+  </div>
+
+  <!-- Один переиспользуемый аудиоплеер (лучше работает в Safari на iOS) -->
+  <audio id="voice-player" playsinline preload="auto"></audio>
+
+  <script>
+    /* =====================================================================
+       НАСТРОЙКИ — ПРАВЬ ТОЛЬКО ЭТОТ БЛОК
+       ===================================================================== */
+    const CONFIG = {
+      // Если нужен пин-код на вход, впиши его (например, "2027"). Пустая строка = без пароля.
+      pin: "",
+
+      // Показывать ли маленькую строку с японской репликой под русским текстом
+      showJapaneseSub: true,
+
+      // Картинки персонажа (можно указать один и тот же файл для всех эмоций)
+      character: {
+        default: "calm.png",
+        spin: "smirk.jpg",
+        win: "character.jpg",
+        jackpot: "character.jpg"
+      },
+
+      // Аудиофайлы озвучки (поменяй .wav на .mp3, если делал в ElevenLabs)
+      // Если файлов пока нет — страница просто промолчит без ошибок.
+      audio: {
+        start: "audio/start.wav",
+        spin: "audio/spin.mp3",
+        zya: "audio/zya.wav",
+        lottery: "audio/lottery.wav",
+        jackpot: "audio/jackpot.wav"
+      },
+
+      // Канал в приложении ntfy (придумай СВОЙ длинный случайный набор символов,
+      // например: "ny2027_k9p4x7m2q"). Пустая строка = пуш отключён.
+      ntfyTopic: "",
+
+      // Твой ник в Telegram без @ для запасной кнопки «Пнуть в чат»
+      // (например: "my_username"). Пустая строка = кнопка скрыта.
+      telegramUsername: "",
+
+      // Призы строго по порядку выпадения: 1 -> 2 -> 3
+      prizes: [
+        {
+          id: "zya",
+          sectorLabel: "ЗЯ",
+          sectorColor: "#ffd60a",
+          textColor: "#111111",
+          sfx: "ОГО!",
+          bubbleRu: "О, забираем первый приз! С «Золотым Яблоком» промахнуться невозможно.",
+          bubbleJp: "おおっ、当たり！おめでとう！",
+          kicker: "Приз 1 из 3",
+          title: "Золотое Яблоко",
+          desc: "Код сертификата ниже (нажми, чтобы скопировать). Если есть картинка — она тоже тут, можно приблизить тапом.",
+          image: "zya.jpg",
+          code: "DEMO-CODE-1234-5678",
+          btnLabel: "Крутить ещё!"
+        },
+        {
+          id: "lottery",
+          sectorLabel: "ЛОТО",
+          sectorColor: "#ffffff",
+          textColor: "#111111",
+          sfx: "БАМ!",
+          bubbleRu: "Ещё не конец! Теперь проверим новогоднюю удачу.",
+          bubbleJp: "まだ続くよ！次は運試し！",
+          kicker: "Приз 2 из 3",
+          title: "Лотерейный билет",
+          desc: "Билет оформлен на меня (правило 18+). Нажми на картинку, чтобы приблизить номера. Если выстрелит — выигрыш полностью твой.",
+          image: "lottery.jpg",
+          code: "",
+          btnLabel: "Финальная крутка!"
+        },
+        {
+          id: "jackpot",
+          sectorLabel: "ДЖЕКПОТ",
+          sectorColor: "#ff2e4c",
+          textColor: "#ffffff",
+          sfx: "ДЖЕКПОТ!",
+          bubbleRu: "Есть попадание! Жми кнопку — и лови перевод на карту!",
+          bubbleJp: "きたっ！大当たり！最高！",
+          kicker: "Финальный приз 3 из 3",
+          title: "Джекпот!",
+          desc: "Нажми «Забрать перевод», чтобы мне сразу прилетел сигнал.",
+          image: "",
+          code: "",
+          amountText: "+5 000 ₽",
+          notifyMessage: "Дочь нажала Джекпот! Пора переводить 5 000 ₽"
+        }
+      ]
+    };
+
+    /* =====================================================================
+       КОД ПРИЛОЖЕНИЯ (дальше можно ничего не трогать)
+       ===================================================================== */
+    const wheelSvg = document.getElementById("wheel-svg");
+    const heroPanel = document.getElementById("hero-panel");
+    const charImg = document.getElementById("char-img");
+    const charFallback = document.getElementById("char-fallback");
+    const sfxTag = document.getElementById("sfx-tag");
+    const bubbleText = document.getElementById("bubble-text");
+    const bubbleJp = document.getElementById("bubble-jp");
+    const roundLabel = document.getElementById("round-label");
+    const spinBtn = document.getElementById("spin-btn");
+    const soundBtn = document.getElementById("sound-btn");
+    const pointer = document.getElementById("pointer");
+    const voicePlayer = document.getElementById("voice-player");
+
+    const startOverlay = document.getElementById("start-overlay");
+    const startBtn = document.getElementById("start-btn");
+    const startSoundCheck = document.getElementById("start-sound-check");
+    const pinWrap = document.getElementById("pin-wrap");
+    const pinInput = document.getElementById("pin-input");
+    const pinError = document.getElementById("pin-error");
+
+    const prizeOverlay = document.getElementById("prize-overlay");
+    const prizeKicker = document.getElementById("prize-kicker");
+    const prizeTitle = document.getElementById("prize-title");
+    const prizeDesc = document.getElementById("prize-desc");
+    const prizeImg = document.getElementById("prize-img");
+    const prizeCode = document.getElementById("prize-code");
+    const prizeAmount = document.getElementById("prize-amount");
+    const prizeActions = document.getElementById("prize-actions");
+    const jackpotStatus = document.getElementById("jackpot-status");
+
+    const zoomOverlay = document.getElementById("zoom-overlay");
+    const zoomImg = document.getElementById("zoom-img");
+
+    let soundOn = true;
+    let audioCtx = null;
+    let round = 0; // 0, 1, 2 -> после 3-й крутки = 3
+    let isSpinning = false;
+    let currentRotation = 0;
+    let typeTimer = null;
+    let jackpotNotified = false;
+
+    // 6 секторов: 3 приза повторяются по кругу (0->ЗЯ, 1->ЛОТО, 2->ДЖЕКПОТ, 3->ЗЯ, 4->ЛОТО, 5->ДЖЕКПОТ)
+    const SECTORS = [...CONFIG.prizes, ...CONFIG.prizes];
+    const SECTOR_ANGLE = 360 / SECTORS.length;
+
+    function buildWheel() {
+      const cx = 150, cy = 150, r = 148;
+      const svgNS = "http://www.w3.org/2000/svg";
+      wheelSvg.innerHTML = "";
+
+      SECTORS.forEach((item, i) => {
+        const startDeg = i * SECTOR_ANGLE;
+        const endDeg = startDeg + SECTOR_ANGLE;
+        const sRad = ((startDeg - 90) * Math.PI) / 180;
+        const eRad = ((endDeg - 90) * Math.PI) / 180;
+
+        const x1 = cx + r * Math.cos(sRad);
+        const y1 = cy + r * Math.sin(sRad);
+        const x2 = cx + r * Math.cos(eRad);
+        const y2 = cy + r * Math.sin(eRad);
+
+        const path = document.createElementNS(svgNS, "path");
+        path.setAttribute("d", `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`);
+        path.setAttribute("fill", item.sectorColor);
+        path.setAttribute("stroke", "#111111");
+        path.setAttribute("stroke-width", "4");
+        wheelSvg.appendChild(path);
+
+        const midDeg = startDeg + SECTOR_ANGLE / 2;
+        const tRad = ((midDeg - 90) * Math.PI) / 180;
+        const tx = cx + 96 * Math.cos(tRad);
+        const ty = cy + 96 * Math.sin(tRad);
+
+        const text = document.createElementNS(svgNS, "text");
+        text.setAttribute("x", tx);
+        text.setAttribute("y", ty);
+        text.setAttribute("fill", item.textColor);
+        text.setAttribute("font-size", item.sectorLabel.length > 5 ? "14" : "18");
+        text.setAttribute("font-weight", "900");
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("dominant-baseline", "central");
+        text.setAttribute("transform", `rotate(${midDeg} ${tx} ${ty})`);
+        text.textContent = item.sectorLabel;
+        wheelSvg.appendChild(text);
+      });
+    }
+
+    function setCharacter(mood, animClass) {
+      const src = CONFIG.character[mood] || CONFIG.character.default;
+      if (src) {
+        charImg.style.display = "block";
+        charFallback.style.display = "none";
+        if (charImg.getAttribute("src") !== src) {
+          charImg.setAttribute("src", src);
+        }
+      } else {
+        charImg.style.display = "none";
+        charFallback.style.display = "flex";
+      }
+
+      [charImg, charFallback].forEach((el) => {
+        el.classList.remove("breathing", "excited", "shaking");
+        void el.offsetWidth;
+        if (animClass) el.classList.add(animClass);
+      });
+    }
+
+    charImg.addEventListener("error", () => {
+      charImg.style.display = "none";
+      charFallback.style.display = "flex";
+    });
+
+    function showSfx(text) {
+      if (!text) {
+        sfxTag.classList.remove("show");
+        return;
+      }
+      sfxTag.textContent = text;
+      sfxTag.classList.remove("show");
+      void sfxTag.offsetWidth;
+      sfxTag.classList.add("show");
+    }
+
+    function typeText(ru, jp) {
+      clearInterval(typeTimer);
+      bubbleText.textContent = "";
+      bubbleJp.textContent = CONFIG.showJapaneseSub && jp ? jp : "";
+      let idx = 0;
+      typeTimer = setInterval(() => {
+        idx++;
+        bubbleText.textContent = ru.slice(0, idx);
+        if (idx >= ru.length) clearInterval(typeTimer);
+      }, 22);
+    }
+
+    // Аудио (Web Audio API для щелчков/фанфар + MP3/WAV для голоса)
+    function unlockAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+    }
+
+    function playTone(freqStart, freqEnd, duration, type = "triangle", gainPeak = 0.08, delay = 0) {
+      if (!soundOn || !audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      if (freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playTick() {
+      playTone(620, 260, 0.04, "triangle", 0.3);
+    }
+
+    function playWinChime() {
+      playTone(523.25, 523.25, 0.16, "triangle", 0.09, 0.0);
+      playTone(659.25, 659.25, 0.18, "triangle", 0.09, 0.11);
+      playTone(783.99, 783.99, 0.28, "triangle", 0.1, 0.22);
+    }
+
+    function playJackpotFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((n, i) => {
+        playTone(n, n, i === notes.length - 1 ? 0.45 : 0.16, "triangle", 0.1, i * 0.1);
+      });
+    }
+
+    function playVoice(key) {
+      if (!soundOn) return;
+      const src = CONFIG.audio[key];
+      if (!src) return;
+      try {
+        voicePlayer.pause();
+        voicePlayer.currentTime = 0;
+        voicePlayer.src = src;
+        voicePlayer.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    function updateSoundIcon() {
+      soundBtn.textContent = soundOn ? "🔊" : "🔇";
+    }
+
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      updateSoundIcon();
+      if (soundOn) {
+        unlockAudio();
+      } else {
+        voicePlayer.pause();
+      }
+    });
+
+    // Конфетти для джекпота
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#ff2e4c", "#ffd60a", "#111111", "#ffffff"];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        w: 6 + Math.random() * 8,
+        h: 4 + Math.random() * 7,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          p.vy += 0.04;
+          if (p.y < canvas.height + 30) alive = true;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (alive && frames < 260) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    // Показать карточку приза
+    function showPrizeModal(prize, isFinal) {
+      prizeKicker.textContent = prize.kicker;
+      prizeTitle.textContent = prize.title;
+      prizeDesc.textContent = prize.desc;
+      jackpotStatus.className = "status-note";
+      jackpotStatus.textContent = "";
+      prizeActions.innerHTML = "";
+
+      if (prize.image) {
+        prizeImg.style.display = "block";
+        prizeImg.src = prize.image;
+        prizeImg.onerror = () => { prizeImg.style.display = "none"; };
+      } else {
+        prizeImg.style.display = "none";
+      }
+
+      if (prize.code) {
+        prizeCode.style.display = "block";
+        prizeCode.textContent = prize.code;
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "main-btn gold";
+        copyBtn.textContent = "Скопировать код";
+        copyBtn.addEventListener("click", () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(prize.code).then(() => {
+              copyBtn.textContent = "Скопировано!";
+            }).catch(() => {});
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = prize.code;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); copyBtn.textContent = "Скопировано!"; } catch (_) {}
+            ta.remove();
+          }
+        });
+        prizeActions.appendChild(copyBtn);
+      } else {
+        prizeCode.style.display = "none";
+      }
+
+      if (prize.amountText) {
+        prizeAmount.style.display = "block";
+        prizeAmount.textContent = prize.amountText;
+      } else {
+        prizeAmount.style.display = "none";
+      }
+
+      if (!isFinal) {
+        const nextBtn = document.createElement("button");
+        nextBtn.className = "main-btn";
+        nextBtn.textContent = prize.btnLabel || "Дальше";
+        nextBtn.addEventListener("click", () => {
+          prizeOverlay.classList.add("hidden");
+          spinBtn.disabled = false;
+          spinBtn.textContent = prize.btnLabel || "Крутить ещё!";
+        });
+        prizeActions.appendChild(nextBtn);
+      } else {
+        const claimBtn = document.createElement("button");
+        claimBtn.className = "main-btn";
+        claimBtn.textContent = "Забрать перевод";
+        claimBtn.addEventListener("click", () => handleJackpotClaim(claimBtn, prize.notifyMessage));
+        prizeActions.appendChild(claimBtn);
+
+        if (CONFIG.telegramUsername) {
+          const tgLink = document.createElement("a");
+          tgLink.className = "backup-link";
+          const cleanNick = CONFIG.telegramUsername.replace(/^@/, "");
+          const msg = encodeURIComponent("Я выбила джекпот! Жду перевод 🙂");
+          tgLink.href = `https://t.me/${cleanNick}?text=${msg}`;
+          tgLink.target = "_blank";
+          tgLink.rel = "noopener";
+          tgLink.textContent = "Если перевод не пришёл за 2 минуты — пни в Telegram";
+          prizeActions.appendChild(tgLink);
+        }
+      }
+
+      prizeOverlay.classList.remove("hidden");
+    }
+
+    async function handleJackpotClaim(btn, message) {
+      if (jackpotNotified) return;
+      jackpotNotified = true;
+      btn.disabled = true;
+      btn.textContent = "Отправляю сигнал...";
+
+      if (!CONFIG.ntfyTopic) {
+        btn.textContent = "Готово!";
+        jackpotStatus.textContent = "Напиши папе, что выбила джекпот (уведомление ещё не подключено в настройках).";
+        jackpotStatus.classList.add("show");
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://ntfy.sh/${encodeURIComponent(CONFIG.ntfyTopic)}`, {
+          method: "POST",
+          body: message || "Дочь нажала Джекпот!"
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        btn.textContent = "Сигнал ушёл!";
+        jackpotStatus.textContent = "Папе прилетел пуш. Проверяй карту через пару минут!";
+        jackpotStatus.classList.add("show");
+      } catch (_) {
+        btn.disabled = false;
+        jackpotNotified = false;
+        btn.textContent = "Попробовать ещё раз";
+        jackpotStatus.textContent = "Интернет не пропустил пуш — жми ссылку на Telegram ниже!";
+        jackpotStatus.classList.add("show");
+      }
+    }
+
+    // Вращение колеса с точным попаданием в нужный сектор
+    function spinWheel() {
+      if (isSpinning || round >= CONFIG.prizes.length) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      spinBtn.textContent = "Крутится...";
+
+      const prize = CONFIG.prizes[round];
+      const targetSector = round; // 0, 1, 2
+      const sectorCenter = targetSector * SECTOR_ANGLE + SECTOR_ANGLE / 2;
+      const jitter = (Math.random() - 0.5) * 30; // живое смещение внутри сектора
+      const desiredRem = ((360 - sectorCenter - jitter) % 360 + 360) % 360;
+      const currentMod = ((currentRotation % 360) + 360) % 360;
+      const delta = (desiredRem - currentMod + 360) % 360;
+      const startRot = currentRotation;
+      const endRot = startRot + 360 * 5 + delta;
+
+      heroPanel.classList.add("spinning");
+      setCharacter("spin", "shaking");
+      showSfx("ВЖУХ!");
+      typeText("Погнали! Интересно, что выпадет?", "いくよ！何が来るかな？");
+      playVoice("spin");
+
+      const duration = 3800;
+      const startTime = performance.now();
+      let lastSectorIdx = -1;
+
+      function animate(now) {
+        const t = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 4);
+        const angle = startRot + (endRot - startRot) * eased;
+        wheelSvg.style.transform = `rotate(${angle}deg)`;
+
+        // Синхронный щелчок на границе каждого сектора
+        const normAngle = ((angle % 360) + 360) % 360;
+        const sectorIdx = Math.floor(normAngle / SECTOR_ANGLE);
+        if (sectorIdx !== lastSectorIdx) {
+          lastSectorIdx = sectorIdx;
+          if (t < 0.985) {
+            playTick();
+            pointer.classList.add("flick");
+            setTimeout(() => pointer.classList.remove("flick"), 55);
+            if (navigator.vibrate) navigator.vibrate(10);
+          }
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          currentRotation = endRot;
+          isSpinning = false;
+          round++;
+          roundLabel.textContent = `Раунд ${round} / 3`;
+          heroPanel.classList.remove("spinning");
+
+          const isFinal = round === CONFIG.prizes.length;
+          if (isFinal) {
+            heroPanel.classList.add("jackpot");
+            setCharacter("jackpot", "excited");
+            playJackpotFanfare();
+            launchConfetti();
+            spinBtn.textContent = "Джекпот твой!";
+          } else {
+            setCharacter("win", "excited");
+            playWinChime();
+          }
+
+          showSfx(prize.sfx);
+          typeText(prize.bubbleRu, prize.bubbleJp);
+          playVoice(prize.id);
+
+          setTimeout(() => showPrizeModal(prize, isFinal), 650);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    spinBtn.addEventListener("click", spinWheel);
+
+    // Зум картинок
+    prizeImg.addEventListener("click", () => {
+      if (!prizeImg.src) return;
+      zoomImg.src = prizeImg.src;
+      zoomOverlay.classList.remove("hidden");
+    });
+    zoomOverlay.addEventListener("click", () => zoomOverlay.classList.add("hidden"));
+
+    // Стартовый экран
+    if (CONFIG.pin) {
+      pinWrap.style.display = "block";
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (CONFIG.pin) {
+        const entered = pinInput.value.trim().toLowerCase();
+        if (entered !== CONFIG.pin.trim().toLowerCase()) {
+          pinError.textContent = "Не тот код, попробуй ещё раз.";
+          return;
+        }
+      }
+
+      soundOn = startSoundCheck.checked;
+      updateSoundIcon();
+      unlockAudio();
+
+      startOverlay.classList.add("hidden");
+      setCharacter("default", "breathing");
+      showSfx("2027!");
+      typeText("С Новым годом! Готова крутить?", "あけおめ！準備はいい？");
+      playVoice("start");
+    });
+
+    // Инициализация
+    buildWheel();
+    setCharacter("default", "breathing");
+  </script>
+</body>
+</html>
