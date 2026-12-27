@@ -697,7 +697,7 @@
 
       // Канал в приложении ntfy (придумай СВОЙ длинный случайный набор символов,
       // например: "ny2027_k9p4x7m2q"). Пустая строка = пуш отключён.
-      ntfyTopic: "polya-final",
+   
 
       // Твой ник в Telegram без @ для запасной кнопки «Пнуть в чат»
       // (например: "my_username"). Пустая строка = кнопка скрыта.
@@ -1093,36 +1093,58 @@
       prizeOverlay.classList.remove("hidden");
     }
 
-    async function handleJackpotClaim(btn, message) {
+      async function handleJackpotClaim(btn, message) {
       if (jackpotNotified) return;
       jackpotNotified = true;
       btn.disabled = true;
       btn.textContent = "Отправляю сигнал...";
 
-      if (!CONFIG.ntfyTopic) {
-        btn.textContent = "Готово!";
-        jackpotStatus.textContent = "Напиши папе, что выбила джекпот (уведомление ещё не подключено в настройках).";
-        jackpotStatus.classList.add("show");
-        return;
-      }
+      const formUrl = "https://docs.google.com/forms/d/e/1FAIpQLSdQgvdbqIFFpVUQLyLES-c0NZqCuAysjEVyo9S8KH1OnTFsCg/formResponse";
+      const entryId = "entry.1025297403";
+      const text = message || "Дочь нажала Джекпот!";
 
       try {
-        const res = await fetch(`https://ntfy.sh/${encodeURIComponent(CONFIG.ntfyTopic)}`, {
-          method: "POST",
-          body: message || "Дочь нажала Джекпот!"
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        btn.textContent = "Сигнал ушёл!";
-        jackpotStatus.textContent = "Папе прилетел пуш. Проверяй карту через пару минут!";
-        jackpotStatus.classList.add("show");
+        const iframeName = "gform_hidden_target";
+        let iframe = document.getElementById(iframeName);
+        if (!iframe) {
+          iframe = document.createElement("iframe");
+          iframe.id = iframeName;
+          iframe.name = iframeName;
+          iframe.style.display = "none";
+          document.body.appendChild(iframe);
+        }
+
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = formUrl;
+        form.target = iframeName;
+        form.acceptCharset = "UTF-8";
+        form.style.display = "none";
+
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = entryId;
+        input.value = text;
+        form.appendChild(input);
+
+        document.body.appendChild(form);
+        form.submit();
+
+        setTimeout(() => {
+          btn.textContent = "Сигнал ушёл!";
+          jackpotStatus.textContent = "Папе улетел сигнал. Проверяй карту через пару минут!";
+          jackpotStatus.classList.add("show");
+        }, 1200);
+        setTimeout(() => form.remove(), 5000);
       } catch (_) {
         btn.disabled = false;
         jackpotNotified = false;
         btn.textContent = "Попробовать ещё раз";
-        jackpotStatus.textContent = "Интернет не пропустил пуш — жми ссылку на Telegram ниже!";
+        jackpotStatus.textContent = "Не получилось отправить сигнал — просто напиши папе, что выбила джекпот!";
         jackpotStatus.classList.add("show");
       }
     }
+
 
     // Вращение колеса с точным попаданием в нужный сектор
     function spinWheel() {
