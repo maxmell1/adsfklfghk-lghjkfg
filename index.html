@@ -478,15 +478,65 @@
       margin-bottom: 6px;
     }
 
+    /* Контейнер картинки и её заглушки */
+    .prize-media {
+      width: 100%;
+      margin: 10px 0 0;
+      display: none;
+    }
+
     .prize-img {
       width: 100%;
-      max-height: 220px;
+      max-height: min(260px, 42dvh);
       object-fit: contain;
       border: 3px solid var(--ink);
       background: #fafaf7;
-      margin: 8px 0 12px;
       cursor: zoom-in;
-      display: block;
+      display: none;
+    }
+
+    .prize-placeholder {
+      width: 100%;
+      min-height: 170px;
+      border: 3px dashed var(--ink);
+      background: #f3efe4;
+      padding: 18px 14px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .placeholder-icon {
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .placeholder-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .placeholder-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+
+    /* Крупная подпись под картинкой */
+    .prize-caption {
+      margin: 14px 0 0;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.15;
+      text-transform: uppercase;
+      text-wrap: balance;
+      color: var(--ink);
+      display: none;
     }
 
     .code-box {
@@ -519,6 +569,10 @@
       margin-top: 8px;
     }
 
+    .stack.separated {
+      margin-top: 30px;
+    }
+
     .status-note {
       font-size: 13px;
       font-weight: 700;
@@ -526,6 +580,7 @@
       border: 2.5px solid var(--ink);
       padding: 8px 10px;
       width: 100%;
+      margin-top: 10px;
       display: none;
     }
 
@@ -559,7 +614,7 @@
       object-fit: contain;
     }
 
-    /* Конфетти */
+    /* Конфетти и хлопушки */
     #confetti {
       position: fixed;
       inset: 0;
@@ -649,7 +704,17 @@
       <h2 id="prize-title">Название</h2>
       <p id="prize-desc"></p>
 
-      <img id="prize-img" class="prize-img" alt="Приз" style="display:none;" />
+      <div id="prize-media" class="prize-media">
+        <img id="prize-img" class="prize-img" alt="Приз" />
+        <div id="prize-placeholder" class="prize-placeholder">
+          <div id="placeholder-icon" class="placeholder-icon">🖼️</div>
+          <div id="placeholder-title" class="placeholder-title">Картинка появится здесь</div>
+          <div id="placeholder-sub" class="placeholder-sub"></div>
+        </div>
+      </div>
+
+      <div id="prize-caption" class="prize-caption"></div>
+
       <div id="prize-code" class="code-box" style="display:none;"></div>
       <div id="prize-amount" class="amount-box" style="display:none;"></div>
 
@@ -688,16 +753,12 @@
       // Аудиофайлы озвучки (поменяй .wav на .mp3, если делал в ElevenLabs)
       // Если файлов пока нет — страница просто промолчит без ошибок.
       audio: {
-        start: "audio/start.wav",
+        start: "audio/start.mp3",
         spin: "audio/spin.mp3",
-        zya: "audio/zya.wav",
+        zya: "audio/zya.mp3",
         lottery: "audio/lottery.wav",
         jackpot: "audio/jackpot.wav"
       },
-
-      // Канал в приложении ntfy (придумай СВОЙ длинный случайный набор символов,
-      // например: "ny2027_k9p4x7m2q"). Пустая строка = пуш отключён.
-   
 
       // Твой ник в Telegram без @ для запасной кнопки «Пнуть в чат»
       // (например: "my_username"). Пустая строка = кнопка скрыта.
@@ -715,9 +776,13 @@
           bubbleJp: "おおっ、当たり！おめでとう！",
           kicker: "Приз 1 из 3",
           title: "Золотое Яблоко",
-          desc: "Код сертификата ниже (нажми, чтобы скопировать). Если есть картинка — она тоже тут, можно приблизить тапом.",
-          image: "zya.jpg",
-          code: "DEMO-CODE-1234-5678",
+          desc: "",
+          image: "zya.jpeg",
+          placeholderIcon: "🎁",
+          placeholderTitle: "Здесь будет картинка сертификата",
+          placeholderSub: "Залей файл zya.jpg в корень репозитория",
+          caption: "Сертификат на 3\u00A0000\u00A0рублей",
+          code: "",
           btnLabel: "Крутить ещё!"
         },
         {
@@ -730,8 +795,12 @@
           bubbleJp: "まだ続くよ！次は運試し！",
           kicker: "Приз 2 из 3",
           title: "Лотерейный билет",
-          desc: "Билет оформлен на меня (правило 18+). Нажми на картинку, чтобы приблизить номера. Если выстрелит — выигрыш полностью твой.",
-          image: "lottery.jpg",
+          desc: "",
+          image: "lottery.jpeg",
+          placeholderIcon: "🎟️",
+          placeholderTitle: "Здесь будет картинка лотерейного билета",
+          placeholderSub: "Залей файл lottery.jpg в корень репозитория",
+          caption: "Лотерейка",
           code: "",
           btnLabel: "Финальная крутка!"
         },
@@ -745,11 +814,12 @@
           bubbleJp: "きたっ！大当たり！最高！",
           kicker: "Финальный приз 3 из 3",
           title: "Джекпот!",
-          desc: "Нажми «Забрать перевод», чтобы мне сразу прилетел сигнал.",
+          desc: "",
           image: "",
+          caption: "",
           code: "",
-          amountText: "+5 000 ₽",
-          notifyMessage: "Дочь нажала Джекпот! Пора переводить 5 000 ₽"
+          amountText: "+2 000 ₽",
+          notifyMessage: "Дочь нажала Джекпот! Пора переводить 2 000 ₽"
         }
       ]
     };
@@ -781,7 +851,13 @@
     const prizeKicker = document.getElementById("prize-kicker");
     const prizeTitle = document.getElementById("prize-title");
     const prizeDesc = document.getElementById("prize-desc");
+    const prizeMedia = document.getElementById("prize-media");
     const prizeImg = document.getElementById("prize-img");
+    const prizePlaceholder = document.getElementById("prize-placeholder");
+    const placeholderIcon = document.getElementById("placeholder-icon");
+    const placeholderTitle = document.getElementById("placeholder-title");
+    const placeholderSub = document.getElementById("placeholder-sub");
+    const prizeCaption = document.getElementById("prize-caption");
     const prizeCode = document.getElementById("prize-code");
     const prizeAmount = document.getElementById("prize-amount");
     const prizeActions = document.getElementById("prize-actions");
@@ -798,7 +874,11 @@
     let typeTimer = null;
     let jackpotNotified = false;
 
-    // 6 секторов: 3 приза повторяются по кругу (0->ЗЯ, 1->ЛОТО, 2->ДЖЕКПОТ, 3->ЗЯ, 4->ЛОТО, 5->ДЖЕКПОТ)
+    let confettiAnimId = null;
+    let confettiTimers = [];
+    let confettiPieces = [];
+
+    // 6 цветных секторов без надписей
     const SECTORS = [...CONFIG.prizes, ...CONFIG.prizes];
     const SECTOR_ANGLE = 360 / SECTORS.length;
 
@@ -824,23 +904,6 @@
         path.setAttribute("stroke", "#111111");
         path.setAttribute("stroke-width", "4");
         wheelSvg.appendChild(path);
-
-        const midDeg = startDeg + SECTOR_ANGLE / 2;
-        const tRad = ((midDeg - 90) * Math.PI) / 180;
-        const tx = cx + 96 * Math.cos(tRad);
-        const ty = cy + 96 * Math.sin(tRad);
-
-        const text = document.createElementNS(svgNS, "text");
-        text.setAttribute("x", tx);
-        text.setAttribute("y", ty);
-        text.setAttribute("fill", item.textColor);
-        text.setAttribute("font-size", item.sectorLabel.length > 5 ? "14" : "18");
-        text.setAttribute("font-weight", "900");
-        text.setAttribute("text-anchor", "middle");
-        text.setAttribute("dominant-baseline", "central");
-        text.setAttribute("transform", `rotate(${midDeg} ${tx} ${ty})`);
-        text.textContent = item.sectorLabel;
-        wheelSvg.appendChild(text);
       });
     }
 
@@ -892,7 +955,7 @@
       }, 22);
     }
 
-    // Аудио (Web Audio API для щелчков/фанфар + MP3/WAV для голоса)
+    // Аудио (Web Audio API для щелчков/хлопушек/фанфар + MP3/WAV для голоса)
     function unlockAudio() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
@@ -924,6 +987,39 @@
 
     function playTick() {
       playTone(620, 260, 0.04, "triangle", 0.3);
+    }
+
+    function playPopper(delay = 0) {
+      if (!soundOn || !audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.14);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + 0.13);
+      filter.Q.value = 0.8;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+
+      playTone(190, 65, 0.09, "sine", 0.16, delay);
     }
 
     function playWinChime() {
@@ -965,67 +1061,241 @@
       }
     });
 
-    // Конфетти для джекпота
-    function launchConfetti() {
+    // Хлопушки и конфетти для каждого выигрыша и джекпота
+    function spawnPopperBurst(x, y, baseAngleDeg, spreadDeg, count, powerMin, powerMax) {
+      const colors = ["#ff2e4c", "#ffd60a", "#111111", "#ffffff", "#00c896", "#ff7a00"];
+      const shapes = ["rect", "ribbon", "circle"];
+
+      for (let i = 0; i < count; i++) {
+        const angleDeg = baseAngleDeg + (Math.random() - 0.5) * spreadDeg;
+        const angle = (angleDeg * Math.PI) / 180;
+        const speed = powerMin + Math.random() * (powerMax - powerMin);
+        const shape = shapes[Math.floor(Math.random() * shapes.length)];
+
+        let w = 6 + Math.random() * 6;
+        let h = 4 + Math.random() * 5;
+        if (shape === "ribbon") {
+          w = 12 + Math.random() * 8;
+          h = 3.5 + Math.random() * 2.5;
+        } else if (shape === "circle") {
+          w = 5 + Math.random() * 4;
+          h = w;
+        }
+
+        confettiPieces.push({
+          x,
+          y,
+          w,
+          h,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          gravity: shape === "ribbon" ? 0.14 + Math.random() * 0.05 : 0.18 + Math.random() * 0.08,
+          drag: 0.982,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.28,
+          tilt: Math.random() * Math.PI * 2,
+          vtilt: 0.08 + Math.random() * 0.14,
+          wobble: Math.random() * Math.PI * 2,
+          vwobble: 0.06 + Math.random() * 0.08,
+          shape,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          life: 0,
+          maxLife: 130 + Math.random() * 90
+        });
+      }
+    }
+
+    function spawnTopShower(canvasWidth, count) {
+      const colors = ["#ff2e4c", "#ffd60a", "#111111", "#ffffff", "#00c896", "#ff7a00"];
+      const shapes = ["rect", "ribbon", "circle"];
+      const minX = Math.max(0, canvasWidth / 2 - 320);
+      const spanX = Math.min(canvasWidth, 640);
+
+      for (let i = 0; i < count; i++) {
+        const shape = shapes[Math.floor(Math.random() * shapes.length)];
+        let w = 6 + Math.random() * 7;
+        let h = 4 + Math.random() * 6;
+        if (shape === "ribbon") {
+          w = 13 + Math.random() * 7;
+          h = 3.5 + Math.random() * 2.5;
+        } else if (shape === "circle") {
+          w = 5 + Math.random() * 4;
+          h = w;
+        }
+
+        confettiPieces.push({
+          x: minX + Math.random() * spanX,
+          y: -20 - Math.random() * 140,
+          w,
+          h,
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: 2.5 + Math.random() * 4,
+          gravity: 0.06 + Math.random() * 0.04,
+          drag: 0.992,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.24,
+          tilt: Math.random() * Math.PI * 2,
+          vtilt: 0.08 + Math.random() * 0.12,
+          wobble: Math.random() * Math.PI * 2,
+          vwobble: 0.05 + Math.random() * 0.07,
+          shape,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          life: 0,
+          maxLife: 160 + Math.random() * 100
+        });
+      }
+    }
+
+    function launchConfetti(isBig = false) {
       const canvas = document.getElementById("confetti");
       const ctx = canvas.getContext("2d");
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const colors = ["#ff2e4c", "#ffd60a", "#111111", "#ffffff"];
-      const pieces = Array.from({ length: 85 }, () => ({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * 140,
-        w: 6 + Math.random() * 8,
-        h: 4 + Math.random() * 7,
-        vx: (Math.random() - 0.5) * 4,
-        vy: 3 + Math.random() * 4.5,
-        rot: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 0.25,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      }));
 
-      let frames = 0;
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      confettiTimers.forEach((id) => clearTimeout(id));
+      confettiTimers = [];
+      confettiPieces = [];
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const leftX = Math.max(0, w / 2 - 220);
+      const rightX = Math.min(w, w / 2 + 220);
+      const basePower = Math.max(11, Math.min(18, h * 0.021));
+
+      if (!isBig) {
+        spawnPopperBurst(leftX, h * 0.72, -60, 42, 42, basePower * 0.65, basePower * 1.12);
+        spawnPopperBurst(rightX, h * 0.72, -120, 42, 42, basePower * 0.65, basePower * 1.12);
+      } else {
+        spawnPopperBurst(leftX, h * 0.85, -58, 48, 65, basePower * 0.72, basePower * 1.28);
+        spawnPopperBurst(rightX, h * 0.85, -122, 48, 65, basePower * 0.72, basePower * 1.28);
+        spawnTopShower(w, 60);
+
+        const secondVolley = setTimeout(() => {
+          spawnPopperBurst(leftX, h * 0.55, -50, 44, 42, basePower * 0.6, basePower * 1.05);
+          spawnPopperBurst(rightX, h * 0.55, -130, 44, 42, basePower * 0.6, basePower * 1.05);
+        }, 450);
+        confettiTimers.push(secondVolley);
+      }
+
+      let hasPendingVolley = isBig;
+      if (isBig) {
+        confettiTimers.push(setTimeout(() => { hasPendingVolley = false; }, 500));
+      }
+
       function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let alive = false;
-        pieces.forEach((p) => {
-          p.x += p.vx;
+
+        for (let i = confettiPieces.length - 1; i >= 0; i--) {
+          const p = confettiPieces[i];
+          p.life++;
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.wobble += p.vwobble;
+          p.x += p.vx + Math.sin(p.wobble) * 0.55;
           p.y += p.vy;
           p.rot += p.vr;
-          p.vy += 0.04;
-          if (p.y < canvas.height + 30) alive = true;
+          p.tilt += p.vtilt;
+
+          if (p.life > p.maxLife * 0.75) {
+            p.alpha = Math.max(0, 1 - (p.life - p.maxLife * 0.75) / (p.maxLife * 0.25));
+          }
+
+          if (p.y > canvas.height + 40 || p.life >= p.maxLife || p.alpha <= 0) {
+            confettiPieces.splice(i, 1);
+            continue;
+          }
+
           ctx.save();
+          ctx.globalAlpha = p.alpha;
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
+          ctx.scale(1, Math.cos(p.tilt));
           ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+
+          if (p.shape === "circle") {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          }
           ctx.restore();
-        });
-        frames++;
-        if (alive && frames < 260) {
-          requestAnimationFrame(draw);
+        }
+
+        if (confettiPieces.length > 0 || hasPendingVolley) {
+          confettiAnimId = requestAnimationFrame(draw);
         } else {
+          confettiAnimId = null;
           ctx.clearRect(0, 0, canvas.width, canvas.height);
         }
       }
-      draw();
+
+      confettiAnimId = requestAnimationFrame(draw);
     }
 
     // Показать карточку приза
     function showPrizeModal(prize, isFinal) {
       prizeKicker.textContent = prize.kicker;
       prizeTitle.textContent = prize.title;
-      prizeDesc.textContent = prize.desc;
+
+      if (prize.desc) {
+        prizeDesc.textContent = prize.desc;
+        prizeDesc.style.display = "block";
+      } else {
+        prizeDesc.textContent = "";
+        prizeDesc.style.display = "none";
+      }
+
       jackpotStatus.className = "status-note";
       jackpotStatus.textContent = "";
       prizeActions.innerHTML = "";
 
       if (prize.image) {
-        prizeImg.style.display = "block";
-        prizeImg.src = prize.image;
-        prizeImg.onerror = () => { prizeImg.style.display = "none"; };
-      } else {
+        prizeMedia.style.display = "block";
         prizeImg.style.display = "none";
+        prizePlaceholder.style.display = "flex";
+        placeholderIcon.textContent = prize.placeholderIcon || "🖼️";
+        placeholderTitle.textContent = prize.placeholderTitle || "Картинка появится здесь";
+        placeholderSub.textContent = prize.placeholderSub || `Залей файл ${prize.image} в корень репозитория`;
+
+        const showLoadedImage = () => {
+          if (prizeImg.dataset.targetSrc !== prize.image) return;
+          prizePlaceholder.style.display = "none";
+          prizeImg.style.display = "block";
+        };
+        const showPlaceholder = () => {
+          if (prizeImg.dataset.targetSrc !== prize.image) return;
+          prizeImg.style.display = "none";
+          prizePlaceholder.style.display = "flex";
+        };
+
+        prizeImg.dataset.targetSrc = prize.image;
+        prizeImg.onload = showLoadedImage;
+        prizeImg.onerror = showPlaceholder;
+        prizeImg.src = prize.image;
+
+        if (prizeImg.complete && prizeImg.naturalWidth > 0) {
+          showLoadedImage();
+        }
+      } else {
+        prizeMedia.style.display = "none";
+        prizeImg.dataset.targetSrc = "";
+        prizeImg.onload = null;
+        prizeImg.onerror = null;
+        prizeImg.style.display = "none";
+        prizeImg.removeAttribute("src");
+        prizePlaceholder.style.display = "none";
+      }
+
+      if (prize.caption) {
+        prizeCaption.textContent = prize.caption;
+        prizeCaption.style.display = "block";
+      } else {
+        prizeCaption.textContent = "";
+        prizeCaption.style.display = "none";
       }
 
       if (prize.code) {
@@ -1051,6 +1321,7 @@
         prizeActions.appendChild(copyBtn);
       } else {
         prizeCode.style.display = "none";
+        prizeCode.textContent = "";
       }
 
       if (prize.amountText) {
@@ -1058,9 +1329,11 @@
         prizeAmount.textContent = prize.amountText;
       } else {
         prizeAmount.style.display = "none";
+        prizeAmount.textContent = "";
       }
 
       if (!isFinal) {
+        prizeActions.className = prize.image || prize.caption ? "stack separated" : "stack";
         const nextBtn = document.createElement("button");
         nextBtn.className = "main-btn";
         nextBtn.textContent = prize.btnLabel || "Дальше";
@@ -1071,9 +1344,10 @@
         });
         prizeActions.appendChild(nextBtn);
       } else {
+        prizeActions.className = "stack";
         const claimBtn = document.createElement("button");
         claimBtn.className = "main-btn";
-        claimBtn.textContent = "Забрать перевод";
+        claimBtn.textContent = "Забрать призы";
         claimBtn.addEventListener("click", () => handleJackpotClaim(claimBtn, prize.notifyMessage));
         prizeActions.appendChild(claimBtn);
 
@@ -1093,7 +1367,7 @@
       prizeOverlay.classList.remove("hidden");
     }
 
-      async function handleJackpotClaim(btn, message) {
+    async function handleJackpotClaim(btn, message) {
       if (jackpotNotified) return;
       jackpotNotified = true;
       btn.disabled = true;
@@ -1132,8 +1406,6 @@
 
         setTimeout(() => {
           btn.textContent = "Сигнал ушёл!";
-          jackpotStatus.textContent = "Папе улетел сигнал. Проверяй карту через пару минут!";
-          jackpotStatus.classList.add("show");
         }, 1200);
         setTimeout(() => form.remove(), 5000);
       } catch (_) {
@@ -1144,7 +1416,6 @@
         jackpotStatus.classList.add("show");
       }
     }
-
 
     // Вращение колеса с точным попаданием в нужный сектор
     function spinWheel() {
@@ -1206,11 +1477,15 @@
             heroPanel.classList.add("jackpot");
             setCharacter("jackpot", "excited");
             playJackpotFanfare();
-            launchConfetti();
+            playPopper(0);
+            playPopper(0.45);
+            launchConfetti(true);
             spinBtn.textContent = "Джекпот твой!";
           } else {
             setCharacter("win", "excited");
             playWinChime();
+            playPopper(0);
+            launchConfetti(false);
           }
 
           showSfx(prize.sfx);
@@ -1227,7 +1502,7 @@
 
     // Зум картинок
     prizeImg.addEventListener("click", () => {
-      if (!prizeImg.src) return;
+      if (!prizeImg.getAttribute("src") || prizeImg.style.display === "none" || prizeImg.naturalWidth === 0) return;
       zoomImg.src = prizeImg.src;
       zoomOverlay.classList.remove("hidden");
     });
